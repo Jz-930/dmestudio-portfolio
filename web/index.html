@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jiackey Zhang | Multimedia Portfolio</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- 1. DESIGN SYSTEM (全局变量) --- */
+        :root {
+            --bg-color: #F9F9F7;       /* 纸张质感米白 */
+            --text-primary: #1A1A1A;   /* 深炭灰 */
+            --text-secondary: #555555;
+            --accent-color: #A03030;
+            --border-color: #E5E5E5;
+            
+            --font-serif: 'Playfair Display', serif;
+            --font-sans: 'Inter', sans-serif;
+            
+            --spacing-section: 140px;
+            --container-width: 1320px;
+            --grid-gap: 24px;          /* 【核心】全站统一间距，保证严谨感 */
+        }
+
+        /* --- 2. RESET & BASE --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        a { text-decoration: none; color: inherit; transition: opacity 0.3s; }
+        /* 核心：强制图片填满网格，裁剪多余部分，保证边缘整齐 */
+        img { width: 100%; height: 100%; display: block; object-fit: cover; }
+
+        h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 400; color: var(--text-primary); }
+        .text-small { font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-secondary); font-weight: 500; }
+        
+        .container { max-width: var(--container-width); margin: 0 auto; padding: 0 40px; }
+        .section-spacer { padding-bottom: var(--spacing-section); }
+
+        /* 滚动出现动画 */
+        .reveal {
+            opacity: 0; transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* --- 3. HERO SECTION (首屏) --- */
+        nav { padding: 40px 0; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-family: var(--font-serif); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+        .nav-contact { font-size: 0.9rem; border-bottom: 1px solid var(--text-primary); padding-bottom: 2px; }
+
+        .hero {
+            min-height: 80vh;
+            display: flex; flex-direction: column; justify-content: center;
+            max-width: 980px;
+        }
+        .hero h1 { font-size: clamp(3rem, 5.5vw, 6rem); line-height: 1.05; margin-bottom: 40px; }
+        .hero p {
+            font-size: 1.25rem; color: var(--text-secondary); max-width: 720px;
+            font-weight: 300; margin-bottom: 50px; border-left: 2px solid var(--text-primary);
+            padding-left: 30px; line-height: 1.7;
+        }
+
+        /* --- 4. SECTION HEADER --- */
+        .section-header {
+            margin-bottom: 40px;
+            display: flex; justify-content: space-between; align-items: baseline;
+            border-top: 1px solid #ddd; padding-top: 30px;
+        }
+        .section-title h2 { font-size: 3.5rem; margin-top: 5px; }
+        .section-desc { max-width: 400px; font-size: 1rem; color: var(--text-secondary); }
+
+        /* --- 5. 12-COLUMN GRID SYSTEM (核心网格系统) --- */
+        /* 使用12列是因为它能被2, 3, 4, 6整除，最适合做复杂的拼图布局 */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            grid-auto-rows: 280px; /* 每一行的基础高度 */
+            gap: var(--grid-gap);
+        }
+
+        /* 通用卡片样式 */
+        .grid-item {
+            position: relative;
+            background: #EAEAEA;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        /* 图片悬停放大 */
+        .grid-item img { transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        .grid-item:hover img { transform: scale(1.05); }
+
+        /* 悬停遮罩 */
+        .hover-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            opacity: 0; transition: opacity 0.4s;
+            color: #fff; padding: 20px; text-align: center;
+            z-index: 2;
+        }
+        .overlay-title { font-family: var(--font-serif); font-size: 1.8rem; margin-bottom: 5px; transform: translateY(10px); transition: transform 0.4s; }
+        .grid-item:hover .overlay-title { transform: translateY(0); }
+        .overlay-meta { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8; }
+        .grid-item:hover .hover-overlay { opacity: 1; }
+
+        /* --- 6. VIDEO SECTION (拼图逻辑) --- */
+        /* 
+           目标：拼成一个 12列 x 3行 的完美矩形
+           Item 1 (Main): 跨 8 列，跨 2 行 (占左上大块)
+           Item 2 (Side): 跨 4 列，跨 1 行 (占右上)
+           Item 3 (Side): 跨 4 列，跨 1 行 (占右中)
+           Item 4 (Bottom): 跨 6 列，跨 1 行 (占左下)
+           Item 5 (Bottom): 跨 6 列，跨 1 行 (占右下)
+        */
+        .vid-main   { grid-column: span 8; grid-row: span 2; }
+        .vid-side   { grid-column: span 4; grid-row: span 1; }
+        .vid-wide   { grid-column: span 6; grid-row: span 1; }
+
+        /* --- 7. PHOTO SECTION (拼图逻辑) --- */
+        /* 
+           目标：拼成一个 12列 x 3行 的完美矩形
+           Row 1 & 2: 竖条(3列) + 大方(6列) + 小方(3列,竖排两个)
+           Row 3: 宽条(6列) + 小方(3列) + 小方(3列)
+        */
+        .photo-tall   { grid-column: span 3; grid-row: span 2; } /* 竖长 (1/4宽) */
+        .photo-sq-l   { grid-column: span 6; grid-row: span 2; } /* 大正方 (1/2宽) */
+        .photo-sq-m   { grid-column: span 3; grid-row: span 1; } /* 小正方 (1/4宽) */
+        .photo-wide   { grid-column: span 6; grid-row: span 1; } /* 宽条 (1/2宽) */
+
+        /* --- 8. WEB & GRAPHIC (卡片内网格) --- */
+        /* Web: 2列布局 */
+        .web-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); 
+            gap: var(--grid-gap);
+        }
+        
+        .web-card {
+            background: #fff;
+            border: 1px solid #E0E0E0;
+            display: flex; flex-direction: column;
+            height: 100%;
+            transition: transform 0.3s;
+        }
+        .web-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+
+        .web-main-view {
+            aspect-ratio: 16/10;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 1px solid #eee;
+            background: #f4f4f4;
+            cursor: pointer;
+        }
+        
+        /* 浏览器顶部装饰条 */
+        .browser-bar {
+            position: absolute; top: 0; left: 0; right: 0; height: 26px;
+            background: #fff; z-index: 2; border-bottom: 1px solid #eee;
+            display: flex; align-items: center; padding-left: 12px; gap: 6px;
+        }
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+
+        .web-details { padding: 25px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .web-thumbs { display: flex; gap: 10px; margin-top: 20px; }
+        .w-thumb { 
+            width: 50px; height: 50px; background: #ddd; 
+            cursor: pointer; opacity: 0.5; transition: 0.3s; object-fit: cover;
+            border: 1px solid transparent;
+        }
+        .w-thumb:hover, .w-thumb.active { opacity: 1; border-color: var(--text-primary); }
+
+        /* Graphic: 3列布局 */
+        .graphic-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--grid-gap);
+        }
+
+        /* --- 9. FOOTER --- */
+        footer { background: #111; color: #fff; padding: 100px 0; text-align: center; }
+        .footer-tag { border: 1px solid rgba(255,255,255,0.3); display: inline-block; padding: 10px 20px; margin-bottom: 30px; font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; }
+        .footer-links a { color: #888; margin: 0 15px; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; }
+        .footer-links a:hover { color: #fff; text-decoration: underline; }
+
+        /* --- 10. MODAL (弹窗) --- */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.98); z-index: 1000;
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: 0.3s;
+        }
+        .modal.active { opacity: 1; pointer-events: auto; }
+        .modal-content { width: 90%; max-width: 1200px; text-align: center; position: relative; }
+        .close-btn { position: absolute; top: -50px; right: 0; font-size: 1.5rem; cursor: pointer; color: #000; }
+        .media-box { width: 100%; max-height: 80vh; display: flex; justify-content: center; background: #000; box-shadow: 0 20px 50px rgba(0,0,0,0.1); margin-bottom: 20px;}
+
+        /* --- RESPONSIVE 响应式 --- */
+        @media (max-width: 1024px) {
+            .bento-grid { display: flex; flex-direction: column; height: auto; }
+            .grid-item { height: 300px; } /* 手机端强制高度，变成堆叠流 */
+            .web-grid, .graphic-grid { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 3.5rem; }
+            .section-header { flex-direction: column; gap: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="container">
+        <div class="logo">JIACKEY ZHANG</div>
+        <a href="mailto:jiackey.zhang@gmail.com" class="nav-contact">CONTACT ME</a>
+    </nav>
+
+    <header class="container hero">
+        <div class="reveal">
+            <div class="text-small" style="margin-bottom: 20px; color: var(--accent-color);">Portfolio 2026</div>
+            <h1>Visual Systems for <br> <i>Industrial Narratives.</i></h1>
+            <p>
+                From cinematic storytelling to pixel-perfect UX design. 
+                Bridging the gap between creative production and digital functionality.
+                <br><br>
+                <span style="font-size: 0.9em; color: var(--text-primary); font-weight: 500;">
+                    Currently in GTA. Ready to bring this vision to <strong>Atlantic Canada (Saint John)</strong>.
+                </span>
+            </p>
+        </div>
+    </header>
+
+    <section class="container section-spacer">
+        <div class="section-header reveal">
+            <div class="section-title">
+                <span class="text-small">01 / Motion</span>
+                <h2>Multimedia Production</h2>
+            </div>
+            <p class="section-desc">End-to-end production: Script, Shoot, Edit, Motion Graphics, and Grading.</p>
+        </div>
+
+        <div class="bento-grid reveal">
+            <div class="grid-item vid-main" onclick="openModal('video', 'https://www.youtube.com/embed/dQw4w9WgXcQ', '2025 Showreel')">
+                <img src="https://placehold.co/1200x800/222/fff?text=Showreel+2025" alt="Showreel">
+                <div class="hover-overlay">
+                    <div class="overlay-title"><i class="fa-solid fa-play"></i> Showreel</div>
+                    <div class="overlay-meta">Producer / Editor</div>
+                </div>
+            </div>
+
+            <div class="grid-item vid-side" onclick="openModal('video', 'https://www.youtube.com/embed/dQw4w9WgXcQ', 'Fisher Yu Podcast')">
+                <img src="https://placehold.co/600x400/333/fff?text=Podcast+Series" alt="Podcast">
+                <div class="hover-overlay">
+                    <div class="overlay-title">Fisher Yu Podcast</div>
+                    <div class="overlay-meta">Multi-cam Production</div>
+                </div>
+            </div>
+
+            <div class="grid-item vid-side" onclick="openModal('video', 'https://www.youtube.com/embed/dQw4w9WgXcQ', 'TikTok Ads')">
+                <img src="https://placehold.co/600x400/444/fff?text=Social+Ads" alt="Ads">
+                <div class="hover-overlay">
+                    <div class="overlay-title">TikTok Ads</div>
+                    <div class="overlay-meta">Motion Graphics</div>
+                </div>
+            </div>
+
+            <div class="grid-item vid-wide" onclick="openModal('video', 'https://www.youtube.com/embed/dQw4w9WgXcQ', 'Garden Housing')">
+                <img src="https://placehold.co/800x400/555/fff?text=Event+Launch" alt="Event">
+                <div class="hover-overlay">
+                    <div class="overlay-title">Garden Housing</div>
+                    <div class="overlay-meta">Event Coverage</div>
+                </div>
+            </div>
+
+            <div class="grid-item vid-wide" onclick="openModal('video', 'https://www.youtube.com/embed/dQw4w9WgXcQ', 'Smart Warehousing')">
+                <img src="https://placehold.co/800x400/666/fff?text=Corporate+B2B" alt="Corporate">
+                <div class="hover-overlay">
+                    <div class="overlay-title">Smart Warehousing</div>
+                    <div class="overlay-meta">Corporate Narrative</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="container section-spacer">
+        <div class="section-header reveal">
+            <div class="section-title">
+                <span class="text-small">02 / Stills</span>
+                <h2>Visual Capture</h2>
+            </div>
+            <p class="section-desc">Event coverage, corporate branding, and commercial photography delivered at speed.</p>
+        </div>
+
+        <div class="bento-grid reveal">
+            <div class="grid-item photo-tall" onclick="openModal('image', 'https://placehold.co/400x800/222/fff?text=Portrait', 'Corporate Portrait')">
+                <img src="https://placehold.co/400x800/222/fff?text=Portrait">
+                <div class="hover-overlay"><div class="overlay-title">Portrait</div></div>
+            </div>
+
+            <div class="grid-item photo-sq-l" onclick="openModal('image', 'https://placehold.co/800x800/333/fff?text=Event+Highlight', 'Event Main')">
+                <img src="https://placehold.co/800x800/333/fff?text=Event+Highlight">
+                <div class="hover-overlay"><div class="overlay-title">Event Launch</div></div>
+            </div>
+
+            <div class="grid-item photo-sq-m" onclick="openModal('image', 'https://placehold.co/400x400/444/fff?text=Detail', 'Architecture')">
+                <img src="https://placehold.co/400x400/444/fff?text=Detail">
+                <div class="hover-overlay"><div class="overlay-title">Architecture</div></div>
+            </div>
+            
+             <div class="grid-item photo-sq-m" onclick="openModal('image', 'https://placehold.co/400x400/555/fff?text=Product', 'Product Shot')">
+                <img src="https://placehold.co/400x400/555/fff?text=Product">
+                <div class="hover-overlay"><div class="overlay-title">Product</div></div>
+            </div>
+
+            <div class="grid-item photo-wide" onclick="openModal('image', 'https://placehold.co/800x400/666/fff?text=Team+Wide', 'Team Photo')">
+                <img src="https://placehold.co/800x400/666/fff?text=Team+Wide">
+                <div class="hover-overlay"><div class="overlay-title">Team Photo</div></div>
+            </div>
+
+            <div class="grid-item photo-sq-m" onclick="openModal('image', 'https://placehold.co/400x400/777/fff?text=Texture', 'Texture')">
+                <img src="https://placehold.co/400x400/777/fff?text=Texture">
+                <div class="hover-overlay"><div class="overlay-title">Abstract</div></div>
+            </div>
+
+             <div class="grid-item photo-sq-m" onclick="openModal('image', 'https://placehold.co/400x400/888/fff?text=Light', 'Lighting')">
+                <img src="https://placehold.co/400x400/888/fff?text=Light">
+                <div class="hover-overlay"><div class="overlay-title">Studio Light</div></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="container section-spacer">
+        <div class="section-header reveal">
+            <div class="section-title">
+                <span class="text-small">03 / Interface</span>
+                <h2>Web & UX Design</h2>
+            </div>
+            <p class="section-desc">Responsive, user-centric interfaces. Designed in Figma, built with code.</p>
+        </div>
+
+        <div class="web-grid reveal">
+            <div class="web-card">
+                <a href="https://dmestudio.net/" target="_blank" class="web-main-view">
+                    <div class="browser-bar"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#ffbd2e"></div><div class="dot" style="background:#28c940"></div></div>
+                    <img id="web1-img" src="https://placehold.co/800x500/111/fff?text=DME+Studio">
+                </a>
+                <div class="web-details">
+                    <div>
+                        <h3>DME Studio</h3>
+                        <p class="text-small" style="margin-top:5px;">UX Design / WordPress</p>
+                    </div>
+                    <div class="web-thumbs">
+                        <img src="https://placehold.co/800x500/111/fff?text=DME+Main" class="w-thumb active" onmouseover="swapWeb('web1-img', this)">
+                        <img src="https://placehold.co/800x500/222/fff?text=Mobile" class="w-thumb" onmouseover="swapWeb('web1-img', this)">
+                        <img src="https://placehold.co/800x500/333/fff?text=UI+Kit" class="w-thumb" onmouseover="swapWeb('web1-img', this)">
+                    </div>
+                </div>
+            </div>
+
+            <div class="web-card">
+                <a href="https://myivykey.com/" target="_blank" class="web-main-view">
+                    <div class="browser-bar"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#ffbd2e"></div><div class="dot" style="background:#28c940"></div></div>
+                    <img id="web2-img" src="https://placehold.co/800x500/444/fff?text=IVYKEY">
+                </a>
+                <div class="web-details">
+                    <div>
+                        <h3>IVYKEY Education</h3>
+                        <p class="text-small" style="margin-top:5px;">Product Design / Brand</p>
+                    </div>
+                    <div class="web-thumbs">
+                        <img src="https://placehold.co/800x500/444/fff?text=IVYKEY" class="w-thumb active" onmouseover="swapWeb('web2-img', this)">
+                        <img src="https://placehold.co/800x500/555/fff?text=Dashboard" class="w-thumb" onmouseover="swapWeb('web2-img', this)">
+                        <img src="https://placehold.co/800x500/666/fff?text=Flow" class="w-thumb" onmouseover="swapWeb('web2-img', this)">
+                    </div>
+                </div>
+            </div>
+
+            <div class="web-card">
+                <a href="https://www.harpers-capitals.com/" target="_blank" class="web-main-view">
+                    <div class="browser-bar"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#ffbd2e"></div><div class="dot" style="background:#28c940"></div></div>
+                    <img id="web3-img" src="https://placehold.co/800x500/2a2a2a/fff?text=Harpers">
+                </a>
+                <div class="web-details">
+                    <div>
+                        <h3>Harpers Capitals</h3>
+                        <p class="text-small" style="margin-top:5px;">Corporate Site / HTML</p>
+                    </div>
+                    <div class="web-thumbs">
+                        <img src="https://placehold.co/800x500/2a2a2a/fff?text=Harpers" class="w-thumb active" onmouseover="swapWeb('web3-img', this)">
+                        <img src="https://placehold.co/800x500/3a3a3a/fff?text=Detail" class="w-thumb" onmouseover="swapWeb('web3-img', this)">
+                    </div>
+                </div>
+            </div>
+
+            <div class="web-card">
+                <a href="https://glamourseason.com/" target="_blank" class="web-main-view">
+                    <div class="browser-bar"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#ffbd2e"></div><div class="dot" style="background:#28c940"></div></div>
+                    <img id="web4-img" src="https://placehold.co/800x500/777/fff?text=Glamour">
+                </a>
+                <div class="web-details">
+                    <div>
+                        <h3>Glamour Season</h3>
+                        <p class="text-small" style="margin-top:5px;">E-commerce / Shopify</p>
+                    </div>
+                    <div class="web-thumbs">
+                        <img src="https://placehold.co/800x500/777/fff?text=Glamour" class="w-thumb active" onmouseover="swapWeb('web4-img', this)">
+                        <img src="https://placehold.co/800x500/888/fff?text=Checkout" class="w-thumb" onmouseover="swapWeb('web4-img', this)">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="container section-spacer">
+        <div class="section-header reveal">
+            <div class="section-title">
+                <span class="text-small">04 / Identity</span>
+                <h2>Brand Systems</h2>
+            </div>
+            <p class="section-desc">Visual identities and print collateral.</p>
+        </div>
+
+        <div class="graphic-grid reveal">
+            <div class="web-card">
+                <div class="web-main-view" style="aspect-ratio: 4/5;">
+                    <img id="g1-img" src="https://placehold.co/600x750/111/fff?text=IVYKEY+VI">
+                </div>
+                <div class="web-details">
+                    <h3>IVYKEY VI System</h3>
+                    <div class="web-thumbs">
+                         <img src="https://placehold.co/600x750/111/fff?text=VI" class="w-thumb active" onmouseover="swapWeb('g1-img', this)">
+                         <img src="https://placehold.co/600x750/222/fff?text=Card" class="w-thumb" onmouseover="swapWeb('g1-img', this)">
+                    </div>
+                </div>
+            </div>
+
+            <div class="web-card">
+                <div class="web-main-view" style="aspect-ratio: 4/5;">
+                    <img id="g2-img" src="https://placehold.co/600x750/4a0000/fff?text=Rockbase">
+                </div>
+                <div class="web-details">
+                    <h3>Rockbase Capital</h3>
+                    <div class="web-thumbs">
+                         <img src="https://placehold.co/600x750/4a0000/fff?text=Logo" class="w-thumb active" onmouseover="swapWeb('g2-img', this)">
+                         <img src="https://placehold.co/600x750/6a0000/fff?text=Print" class="w-thumb" onmouseover="swapWeb('g2-img', this)">
+                    </div>
+                </div>
+            </div>
+
+            <div class="web-card">
+                <div class="web-main-view" style="aspect-ratio: 4/5;">
+                    <img id="g3-img" src="https://placehold.co/600x750/004a00/fff?text=Apo+Menu">
+                </div>
+                <div class="web-details">
+                    <h3>Apo Vegetarian</h3>
+                    <div class="web-thumbs">
+                         <img src="https://placehold.co/600x750/004a00/fff?text=Menu" class="w-thumb active" onmouseover="swapWeb('g3-img', this)">
+                         <img src="https://placehold.co/600x750/006a00/fff?text=Sign" class="w-thumb" onmouseover="swapWeb('g3-img', this)">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="footer-tag">Ready to Relocate: Saint John, NB</div>
+            <h2>Let's build the next chapter.</h2>
+            <div class="footer-links">
+                <a href="mailto:jiackey.zhang@gmail.com">Email</a>
+                <a href="#">LinkedIn</a>
+                <a href="#">Resume</a>
+            </div>
+            <p style="margin-top:50px; opacity:0.3; font-size:0.8rem;">&copy; 2026 Jiackey Zhang</p>
+        </div>
+    </footer>
+
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="close-btn" onclick="closeModal()">✕ Close</div>
+            <div class="media-box" id="modal-media"></div>
+            <h3 id="m-title" style="margin-top:15px; font-size:1.5rem;"></h3>
+            <p id="m-desc" style="color:#777; font-size:0.9rem; text-transform: uppercase; letter-spacing:1px;"></p>
+        </div>
+    </div>
+
+    <script>
+        // 1. 滚动动画
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) entry.target.classList.add('active');
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // 2. Web/Graphic 小图切换大图逻辑
+        function swapWeb(targetId, thumb) {
+            const main = document.getElementById(targetId);
+            main.style.opacity = '0.7';
+            // 移除兄弟元素的 active 状态
+            Array.from(thumb.parentElement.children).forEach(c => c.classList.remove('active'));
+            thumb.classList.add('active');
+            
+            setTimeout(() => {
+                main.src = thumb.src;
+                main.style.opacity = '1';
+            }, 150);
+        }
+
+        // 3. 弹窗逻辑
+        const modal = document.getElementById('modal');
+        const mediaBox = document.getElementById('modal-media');
+        const mTitle = document.getElementById('m-title');
+        const mDesc = document.getElementById('m-desc');
+
+        function openModal(type, src, title, desc) {
+            modal.classList.add('active');
+            mTitle.innerText = title || '';
+            mDesc.innerText = desc || '';
+            mediaBox.innerHTML = '';
+
+            if(type === 'video') {
+                mediaBox.innerHTML = `<iframe src="${src}" frameborder="0" allow="autoplay" style="width:100%; aspect-ratio:16/9;"></iframe>`;
+                mediaBox.style.background = "#000";
+            } else {
+                mediaBox.innerHTML = `<img src="${src}" style="width:auto; max-height:80vh; object-fit:contain;">`;
+                mediaBox.style.background = "transparent";
+            }
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            setTimeout(() => { mediaBox.innerHTML = ''; }, 300);
+        }
+
+        window.onclick = function(e) { if(e.target == modal) closeModal(); }
+        window.onkeydown = function(e) { if(e.key == "Escape") closeModal(); }
+    </script>
+</body>
+</html>

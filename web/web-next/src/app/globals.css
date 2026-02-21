@@ -1,0 +1,142 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: var(--font-serif);
+  --font-sans: var(--font-sans);
+
+  --color-paper: #F1EFEC;
+  --color-primary: #1A1A1A;
+  --color-secondary: #555555;
+  --color-accent: #A03030;
+  --color-border: #E5E5E5;
+
+  --spacing-section: 140px;
+  --container-width: 1320px;
+  --grid-gap: 24px;
+}
+
+:root {
+  --background: var(--color-paper);
+  --foreground: var(--color-primary);
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Reset for img - Removed aggressive width/height 100% to allow utilities to work */
+img {
+  display: block;
+  object-fit: cover;
+  max-width: 100%;
+  /* Safety to prevent overflow */
+}
+
+/* Custom Utilities mimicking original CSS */
+.text-small {
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-secondary);
+  font-weight: 500;
+}
+
+.container-custom {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+@media (min-width: 768px) {
+  .container-custom {
+    padding: 0 40px;
+  }
+}
+
+.section-spacer {
+  padding-bottom: 140px;
+}
+
+/* Scroll Animation - To be handled by Motion, but keeping style for reference/fallback */
+.reveal-hidden {
+  opacity: 0;
+  transform: translateY(30px);
+}
+
+/* Infinite Scroll Animation */
+@keyframes scroll-left {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-scroll {
+  animation: scroll-left 40s linear infinite;
+  will-change: transform;
+  transform: translateZ(0);
+  /* Force GPU acceleration */
+  backface-visibility: hidden;
+}
+
+.animate-scroll:hover {
+  animation-play-state: paused;
+}
+
+/* Performance Optimizations */
+* {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Optimize transitions with will-change */
+.group:hover img,
+[class*="transition-transform"]:hover,
+[class*="transition-opacity"]:hover {
+  will-change: transform, opacity;
+}
+
+/* Remove will-change after animation to save memory */
+.group img,
+[class*="transition-transform"],
+[class*="transition-opacity"] {
+  will-change: auto;
+}
+
+/* Simple fade-in animation for performance */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Content visibility optimization for sections */
+section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1000px;
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbar for IE, Edge and Firefox */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  /* IE and Edge */
+  scrollbar-width: none;
+  /* Firefox */
+}
