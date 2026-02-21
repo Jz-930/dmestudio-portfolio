@@ -13,7 +13,7 @@ export default function Footer() {
                 <h2 className="font-serif text-4xl md:text-5xl mb-8">Let&apos;s build what&apos;s next.</h2>
                 <div className="flex justify-center gap-8 mb-12">
                     <a href="mailto:jiackey.zhang@gmail.com" className="text-[#888] hover:text-white text-sm uppercase tracking-wider transition-colors">Email us</a>
-                    <a href="/DME-Studio-Capabilities-Deck.pdf" download="DME_Studio_Capabilities_Deck.pdf" className="text-[#888] hover:text-white text-sm uppercase tracking-wider transition-colors">Capabilities Deck</a>
+                    <a href="https://dmestudio.net" target="_blank" rel="noopener noreferrer" className="text-[#888] hover:text-white text-sm uppercase tracking-wider transition-colors">Official Website</a>
                 </div>
                 <p className="opacity-30 text-xs">&copy; 2026 DME Studio Inc. All rights reserved.</p>
             </div>
